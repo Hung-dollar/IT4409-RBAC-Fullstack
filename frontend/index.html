@@ -260,7 +260,10 @@
             if (can(me, "roles:assign") && form.roleIds.length > 0) payload.roleIds = form.roleIds;
             await api.post("/users", payload);
           } else {
-            await api.patch(`/users/${user.id}`, clean);
+            const changed = Object.fromEntries(
+              Object.entries(clean).filter(([k, v]) => v !== (user[k] ?? null))
+            );
+            if (Object.keys(changed).length) await api.patch(`/users/${user.id}`, changed);
           }
           notify("success", isNew ? "Tạo người dùng thành công." : "Cập nhật người dùng thành công.");
           onSaved();
