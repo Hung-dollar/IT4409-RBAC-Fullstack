@@ -144,12 +144,18 @@ router.put("/:roleId/permissions", requirePermission("roles:update"), loadRole, 
     return fail(res, 409, "SYSTEM_ROLE_PROTECTED", "Không thể thay đổi bộ quyền của vai trò hệ thống.");
   }
 
-  const missing = missingPermissions(body.permissions, req.permissions);
+  const nextSet = new Set(body.permissions);
+  const oldSet = new Set(req.role.permissions);
+  const changedPerms = [
+    ...body.permissions.filter((p) => !oldSet.has(p)),
+    ...req.role.permissions.filter((p) => !nextSet.has(p)),
+  ];
+  const missing = missingPermissions(changedPerms, req.permissions);
   if (missing.length) {
     return fail(res, 403, "PRIVILEGE_ESCALATION", `Không thể thêm/bớt quyền bạn không có: ${missing.join(", ")}.`);
   }
 
-  req.role.permissions = [...new Set(body.permissions)];
+  req.role.permissions = [...nextSet];
   await req.role.save();
   res.json(roleView(req.role, await countUsers(req.role._id)));
 });
