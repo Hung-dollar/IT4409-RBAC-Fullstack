@@ -5,7 +5,7 @@
 ## Cấu trúc thư mục
 
 ```
-rbac-app/
+IT4409-RBAC-Fullstack/
 ├── backend/
 │   ├── .env.example
 │   ├── package.json
